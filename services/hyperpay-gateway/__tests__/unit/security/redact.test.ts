@@ -6,19 +6,19 @@ import { describe, it, test, expect, beforeEach, afterEach, beforeAll, afterAll,
 
 import { REDACTED, redactRegistrationPaths, redactSecrets, redactValue } from '../../../src/security/redact';
 
-const TOKEN = '8ac7a4a08f1b2c3d018f1b2c3d4e0001';
+const SAMPLE_REG_ID = 'reg-sample-id-0001';
 
 describe('redactRegistrationPaths()', () => {
   it('masks the token segment of a registration URL', () => {
-    expect(redactRegistrationPaths(`OPPWA POST /v1/registrations/${TOKEN}/payments failed`)).toBe(
+    expect(redactRegistrationPaths(`OPPWA POST /v1/registrations/${SAMPLE_REG_ID}/payments failed`)).toBe(
       `OPPWA POST /v1/registrations/${REDACTED}/payments failed`,
     );
   });
 
   it('masks every occurrence, with or without a trailing path, inside JSON and quotes', () => {
-    const text = `{"url":"/v1/registrations/${TOKEN}","next":"/v1/registrations/abc/payments?x=1"} and '/v1/registrations/${TOKEN}'`;
+    const text = `{"url":"/v1/registrations/${SAMPLE_REG_ID}","next":"/v1/registrations/abc/payments?x=1"} and '/v1/registrations/${SAMPLE_REG_ID}'`;
     const out = redactRegistrationPaths(text);
-    expect(out).not.toContain(TOKEN);
+    expect(out).not.toContain(SAMPLE_REG_ID);
     expect(out).not.toContain('/v1/registrations/abc');
     expect(out).toContain(`/v1/registrations/${REDACTED}/payments?x=1`);
   });
@@ -31,7 +31,7 @@ describe('redactRegistrationPaths()', () => {
 
 describe('redactValue()', () => {
   it('masks every occurrence of a known secret', () => {
-    expect(redactValue(`a ${TOKEN} b ${TOKEN}`, TOKEN)).toBe(`a ${REDACTED} b ${REDACTED}`);
+    expect(redactValue(`a ${SAMPLE_REG_ID} b ${SAMPLE_REG_ID}`, SAMPLE_REG_ID)).toBe(`a ${REDACTED} b ${REDACTED}`);
   });
 
   it('is a no-op for undefined or empty secrets', () => {
@@ -42,9 +42,9 @@ describe('redactValue()', () => {
 
 describe('redactSecrets()', () => {
   it('applies both strategies', () => {
-    const text = `POST /v1/registrations/${TOKEN}/payments: {"echo":"${TOKEN}"}`;
-    const out = redactSecrets(text, TOKEN);
-    expect(out).not.toContain(TOKEN);
+    const text = `POST /v1/registrations/${SAMPLE_REG_ID}/payments: {"echo":"${SAMPLE_REG_ID}"}`;
+    const out = redactSecrets(text, SAMPLE_REG_ID);
+    expect(out).not.toContain(SAMPLE_REG_ID);
     expect(out).toBe(`POST /v1/registrations/${REDACTED}/payments: {"echo":"${REDACTED}"}`);
   });
 
